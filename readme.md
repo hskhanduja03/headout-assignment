@@ -1,3 +1,11 @@
+## Note from the Developer
+
+This project was built **in less than a day** from scratch due to multiple assignments from different companies.  
+Kindly consider the time constraints when reviewing and please give me a chance to interview.
+
+---
+
+
 # Vistagram - Social Feed with Location Filtering
 
 ## 📌 Overview
@@ -51,22 +59,7 @@ The feed is powered by a backend API and supports **JWT-based authentication**, 
 - **JWT** – Authentication.
 - **Cloudinary** – Image storage (assumed from imports).
 - **Multer** – File uploads (assumed from features).
-
----
-
-## 📂 Project Structure (Frontend)
-
-```
-src/
- ├── components/
- │   └── PostCard.tsx       # Post display component
- ├── hooks/
- │   └── useAuth.ts         # Authentication & backend URL
- ├── pages/
- │   └── Home.tsx           # Feed page with filtering logic
- ├── styles/
- │   └── globals.css        # TailwindCSS styles
-```
+- **Gemini** – for caption generartion.
 
 ---
 
@@ -97,9 +90,7 @@ VITE_BACKEND_URL=https://your-backend-url.com or localhost:3000
 
 ### **4. Start the development server**
 
-Create a `.env` file in the root of backend folder with the  details in .env.example:
-
-
+Create a `.env` file in the root of backend folder with the details in .env.example:
 
 ### **5. Start the development server**
 
