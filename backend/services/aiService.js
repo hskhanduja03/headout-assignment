@@ -9,7 +9,6 @@ async function generateCaptions({ imageBase64, context }) {
 
   const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
-  // Prepare image input
   const imagePart = {
     inlineData: {
       data: imageBase64,
@@ -17,11 +16,9 @@ async function generateCaptions({ imageBase64, context }) {
     },
   };
 
-  // Create different prompts based on whether context is provided
   let prompt;
 
   if (context && context.trim()) {
-    // Prompt for context-based captions - more directive and specific
     prompt = `
 CONTEXT-BASED CAPTION GENERATION:
 
@@ -46,7 +43,6 @@ Example: If user wrote "weekend vibes" and image shows coffee:
 Generate 5 captions now:
 `;
   } else {
-    // Auto-generation prompt - focus on pure image analysis
     prompt = `
 AUTO CAPTION GENERATION:
 
@@ -73,7 +69,6 @@ Generate 5 captions now:
 
   let text = result.response.text().trim();
 
-  // Remove ```json ... ``` wrappers if present
   text = text
     .replace(/```json/i, "")
     .replace(/```/g, "")
@@ -83,7 +78,6 @@ Generate 5 captions now:
   try {
     captions = JSON.parse(text);
 
-    // Ensure we have an array and limit to 5 captions
     if (!Array.isArray(captions)) {
       throw new Error("Response is not an array");
     }
@@ -91,24 +85,21 @@ Generate 5 captions now:
   } catch (parseError) {
     console.log("JSON parse failed, using fallback:", parseError.message);
 
-    // Fallback: split lines if Gemini didn't give valid JSON
     captions = text
       .split("\n")
       .map((c) =>
         c
-          .replace(/^\d+\.\s*/, "") // Remove numbered list format
-          .replace(/^["'\-\*]\s*/, "") // Remove quotes, dashes, asterisks
-          .replace(/["']$/, "") // Remove trailing quotes
+          .replace(/^\d+\.\s*/, "")
+          .replace(/^["'\-\*]\s*/, "")
+          .replace(/["']$/, "")
           .trim()
       )
       .filter(Boolean)
       .slice(0, 5);
   }
 
-  // Ensure we have at least one caption
   if (!captions || captions.length === 0) {
     if (context && context.trim()) {
-      // Context-based fallbacks
       captions = [
         `${context.trim()} vibes`,
         `Feeling ${context.trim().toLowerCase()}`,
@@ -117,7 +108,6 @@ Generate 5 captions now:
         `${context.trim()} energy`,
       ];
     } else {
-      // Auto-generate fallbacks
       captions = [
         "Picture perfect!",
         "Captured this moment!",

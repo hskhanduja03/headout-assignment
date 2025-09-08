@@ -14,10 +14,10 @@ connectDB();
 
 // middlewares
 const corsOptions = {
-  origin: "https://headout-assignment-delta.vercel.app", // your frontend origin
+  origin: "http://localhost:5173",
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
-  credentials: true, // if you want to allow cookies/auth
+  credentials: true,
 };
 
 app.use(cors(corsOptions));
@@ -29,7 +29,6 @@ app.use(morgan("dev"));
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/users", require("./routes/userRoutes"));
 app.use("/api/posts", require("./routes/postRoutes"));
-app.use("/api/albums", require("./routes/albumRoutes"));
 app.use("/api/ai", require("./controllers/aiController"));
 app.use("/api/follow", require("./routes/followRoutes"));
 

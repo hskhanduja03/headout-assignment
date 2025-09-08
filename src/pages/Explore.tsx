@@ -20,6 +20,8 @@ const Explore: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState("trending");
   const [users, setUsers] = useState<UserProfile[]>([]);
+  const [loadingUsers, setLoadingUsers] = useState(false);
+
 
   const exploreItems = [
     {
@@ -42,10 +44,10 @@ const Explore: React.FC = () => {
 
   const filters = [
     { id: "trending", label: "Trending", icon: TrendingUp },
+    { id: "users", label: "Users", icon: Users },
     { id: "nearby", label: "Nearby", icon: MapPin },
     { id: "albums", label: "Albums", icon: Users },
     { id: "recent", label: "Recent", icon: Clock },
-    { id: "users", label: "Users", icon: Users },
   ];
 
   useEffect(() => {
@@ -53,6 +55,7 @@ const Explore: React.FC = () => {
     if (activeFilter !== "users") return;
 
     const fetchUsers = async () => {
+      setLoadingUsers(true);
       try {
         const res = await axios.get(`${backendURL}/api/users/explore`, {
           headers: { Authorization: `Bearer ${token}` },
@@ -60,6 +63,8 @@ const Explore: React.FC = () => {
         setUsers(res.data);
       } catch (error) {
         console.error("Error fetching users:", error);
+      } finally {
+        setLoadingUsers(false);
       }
     };
 
@@ -110,7 +115,7 @@ const Explore: React.FC = () => {
       </div>
 
       {/* Filters */}
-      <div className="flex gap-2 overflow-x-auto py-4 scrollbar-hide">
+      <div className="flex gap-2 overflow-x-auto py-4 scrollbar-custom">
         {filters.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -130,37 +135,50 @@ const Explore: React.FC = () => {
       {/* Grid Content */}
       {activeFilter === "users" ? (
         <div className="grid grid-cols-1 gap-3">
-          {users.map((u) => (
-            <div
-              key={u._id}
-              className="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/10"
-            >
-              <div
-                className="flex items-center gap-3 cursor-pointer"
-                onClick={() => navigate(`/profile/${u.username}`)}
-              >
-                <img
-                  src={u.profilePic?.url || "https://via.placeholder.com/40x40"}
-                  alt={u.username}
-                  className="w-10 h-10 rounded-full object-cover"
-                />
-                <div>
-                  <p className="font-semibold">{u.username}</p>
-                  <p className="text-xs text-gray-400">{u.bio || "No bio"}</p>
-                </div>
-              </div>
-              <button
-                onClick={() => handleFollowToggle(u)}
-                className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
-                  u.isFollowed
-                    ? "bg-red-500 hover:bg-red-600 text-white"
-                    : "bg-purple-500 hover:bg-purple-600 text-white"
-                }`}
-              >
-                {u.isFollowed ? "Unfollow" : "Follow"}
-              </button>
+          {loadingUsers ? (
+            <div className="text-center text-gray-400 py-10">
+              Loading users...
             </div>
-          ))}
+          ) : users.length > 0 ? (
+            users.map((u) => (
+              <div
+                key={u._id}
+                className="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/10"
+              >
+                <div
+                  className="flex items-center gap-3 cursor-pointer"
+                  onClick={() => navigate(`/profile/${u.username}`)}
+                >
+                  <img
+                    src={
+                      u.profilePic?.url ||
+                      "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?q=80&w=880&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+                    }
+                    alt={u.username}
+                    className="w-10 h-10 rounded-full object-cover"
+                  />
+                  <div>
+                    <p className="font-semibold">{u.username}</p>
+                    <p className="text-xs text-gray-400">{u.bio || "No bio"}</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => handleFollowToggle(u)}
+                  className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
+                    u.isFollowed
+                      ? "bg-red-500 hover:bg-red-600 text-white"
+                      : "bg-purple-500 hover:bg-purple-600 text-white"
+                  }`}
+                >
+                  {u.isFollowed ? "Unfollow" : "Follow"}
+                </button>
+              </div>
+            ))
+          ) : (
+            <div className="text-center text-gray-500 py-10">
+              No users found.
+            </div>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-2">

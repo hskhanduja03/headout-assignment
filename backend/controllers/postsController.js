@@ -5,11 +5,7 @@ const Comment = require("../models/Comment");
 const Follow = require("../models/Follow"); // used in feed
 const User = require("../models/User");
 const { uploadToCloudinaryBuffer } = require("../middlewares/upload");
-const sharedAlbumService = require("../services/sharedAlbumService");
 
-/**
- * Create a post (image upload handled by upload middleware)
- */
 // backend/controllers/postsController.js
 exports.createPost = async (req, res, next) => {
   try {
@@ -56,7 +52,6 @@ exports.createPost = async (req, res, next) => {
       "username profilePic"
     );
 
-    await sharedAlbumService.detectOrCreateForPost(newPost);
 
     res.status(201).json(populated);
   } catch (err) {
@@ -64,9 +59,7 @@ exports.createPost = async (req, res, next) => {
   }
 };
 
-/**
- * Get a single post (auth protected)
- */
+
 exports.getPost = async (req, res, next) => {
   try {
     const post = await Post.findById(req.params.id).populate(
@@ -80,9 +73,7 @@ exports.getPost = async (req, res, next) => {
   }
 };
 
-/**
- * Feed: posts from followed users + self. Annotates likedByMe.
- */
+
 exports.feed = async (req, res, next) => {
   try {
     const page = parseInt(req.query.page || "1", 10);

@@ -20,19 +20,15 @@ exports.updateProfile = async (req, res, next) => {
 
 exports.exploreUsers = async (req, res) => {
   try {
-    const currentUserId = req.user.id; // assuming you have auth middleware setting req.user
-    
-    // Get all users except current user
+    const currentUserId = req.user.id; 
     const users = await User3.find({ _id: { $ne: currentUserId } })
       .select('_id username profilePic bio')
       .lean();
 
-    // Get all users current user is following
     const following = await Follow.find({ followerId: currentUserId, status: 'accepted' }).select('followedId').lean();
 
     const followingSet = new Set(following.map(f => f.followedId.toString()));
 
-    // Add isFollowed property for each user
     const usersWithFollowStatus = users.map(u => ({
       ...u,
       isFollowed: followingSet.has(u._id.toString())
@@ -44,12 +40,11 @@ exports.exploreUsers = async (req, res) => {
     res.status(500).json({ message: 'Server error fetching users' });
   }
 };
-const User = require('../models/User'); // assuming your user model
 
 exports.getUserByUsername = async (req, res) => {
   try {
     const username = req.params.username;
-    const user = await User.findOne({ username }).select('-password'); // exclude sensitive fields
+    const user = await User3.findOne({ username }).select('-password'); 
 
     if (!user) {
       return res.status(404).json({ message: 'User not found' });

@@ -91,8 +91,8 @@ const Home: React.FC = () => {
           const query = locationSearchQuery.toLowerCase().trim();
           filtered = filtered.filter((post) => {
             const locationStr =
-              typeof post.location === "string"
-                ? post.location.toLowerCase()
+              typeof post.location.name === "string"
+                ? post.location?.name?.toLowerCase()
                 : "";
             return locationStr.includes(query);
           });

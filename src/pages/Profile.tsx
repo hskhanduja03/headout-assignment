@@ -2,8 +2,9 @@ import React, { useEffect, useRef, useState } from "react";
 import { Settings, Grid, Heart, Bookmark, MessageCircle } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import axios from "axios";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import PostCard from "../components/PostCard";
+import EditProfileModal from "../components/EditProfileModal";
 
 interface Post {
   _id: string;
@@ -21,7 +22,9 @@ interface UserProfile {
 
 const Profile: React.FC = () => {
   const { username } = useParams<{ username: string }>();
-  const { user: loggedInUser, backendURL } = useAuth();
+  const { user: loggedInUser, backendURL, logout } = useAuth();
+  const navigate = useNavigate();
+  const [editOpen, setEditOpen] = useState(false);
 
   const [profileUser, setProfileUser] = useState<UserProfile | null>(null);
   const [posts, setPosts] = useState<Post[]>([]);
@@ -36,6 +39,7 @@ const Profile: React.FC = () => {
     null
   );
   const postRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
 
   const token = localStorage.getItem("vistagram_token");
   const isOwnProfile = profileUser?._id === loggedInUser?.id;
@@ -132,14 +136,6 @@ const Profile: React.FC = () => {
     }
   }, [expandedView, selectedPostIndex]);
 
-  const getOrderedPosts = () => {
-    if (!expandedView || selectedPostIndex === null) return posts;
-    const selected = posts[selectedPostIndex];
-    return selected
-      ? [selected, ...posts.filter((_, i) => i !== selectedPostIndex)]
-      : posts;
-  };
-
   if (loading) {
     return (
       <div className="flex justify-center items-center min-h-[50vh] text-gray-400">
@@ -176,9 +172,25 @@ const Profile: React.FC = () => {
             </div>
           </div>
           {isOwnProfile && (
-            <button className="p-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10">
-              <Settings size={20} />
-            </button>
+            <div className="relative">
+              <button
+                onClick={() => setShowLogoutDialog((prev) => !prev)}
+                className="p-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10"
+              >
+                <Settings size={20} />
+              </button>
+
+              {showLogoutDialog && (
+                <div className="absolute right-0 mt-2 w-32 bg-zinc-800 border border-white/10 rounded-md shadow-lg z-50">
+                  <button
+                    onClick={logout}
+                    className="block w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-red-500/10 hover:text-red-500"
+                  >
+                    Logout
+                  </button>
+                </div>
+              )}
+            </div>
           )}
         </div>
 
@@ -202,7 +214,10 @@ const Profile: React.FC = () => {
 
         <div className="flex gap-3">
           {isOwnProfile ? (
-            <button className="flex-1 py-2 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 font-semibold hover:opacity-90">
+            <button
+              className="flex-1 py-2 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 font-semibold hover:opacity-90"
+              onClick={() => setEditOpen(true)}
+            >
               Edit Profile
             </button>
           ) : (
@@ -280,9 +295,9 @@ const Profile: React.FC = () => {
                 </button>
                 <span className="text-sm text-gray-400">Posts</span>
               </div>
-              {getOrderedPosts().map((post, idx) => (
+              {posts.map((post, idx) => (
                 <div key={post._id} ref={(el) => (postRefs.current[idx] = el)}>
-                  <PostCard post={post}  />
+                  <PostCard post={post} />
                 </div>
               ))}
             </div>
@@ -308,6 +323,18 @@ const Profile: React.FC = () => {
           </p>
         </div>
       )}
+      <EditProfileModal
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        initial={profileUser}
+        onUpdated={(updated) => {
+          setProfileUser(updated);
+
+          if (updated.username && updated.username !== profileUser?.username) {
+            navigate(`/${updated.username}`);
+          }
+        }}
+      />
     </div>
   );
 };

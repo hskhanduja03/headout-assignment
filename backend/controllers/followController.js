@@ -4,14 +4,13 @@ const User = require('../models/User');
 // Follow a user
 exports.followUser = async (req, res) => {
   try {
-    const followerId = req.user.id;  // assuming user is authenticated and user id is in req.user.id
+    const followerId = req.user.id;  
     const followedId = req.params.userId;
 
     if (followerId === followedId) {
       return res.status(400).json({ message: "You can't follow yourself." });
     }
 
-    // Create follow relation if not exists
     const existing = await Follow.findOne({ followerId, followedId });
     if (existing) {
       return res.status(400).json({ message: 'Already following this user.' });
